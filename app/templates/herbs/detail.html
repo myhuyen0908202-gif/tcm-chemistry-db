@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ herb.name_cn }} - 药材详情{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">首页</a></li>
+        <li class="breadcrumb-item"><a href="/herbs">药材</a></li>
+        <li class="breadcrumb-item active">{{ herb.name_cn }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-8">
+        <h2>{{ herb.name_cn }}</h2>
+        <p class="text-muted"><em>{{ herb.name_latin or '' }}</em></p>
+        <table class="table table-bordered">
+            <tr><th style="width:150px">药用部位</th><td>{{ herb.medicinal_part or '-' }}</td></tr>
+            <tr><th>性味归经</th><td>{{ herb.nature_taste_meridian or '-' }}</td></tr>
+            <tr><th>来源文献</th><td>{{ herb.source_ref or '-' }}</td></tr>
+        </table>
+    </div>
+</div>
+
+<h4>所含化合物 ({{ herb.compounds|length }})</h4>
+{% if herb.compounds %}
+<div class="row">
+    {% for c in herb.compounds %}
+    <div class="col-md-4 mb-2">
+        <div class="card">
+            <div class="card-body py-2">
+                <a href="/compounds/{{ c.id }}">{{ c.name }}</a>
+                <small class="text-muted d-block">{{ c.molecular_formula or '' }}</small>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">暂无数据。</p>
+{% endif %}
+
+<h4 class="mt-4">参与的煎煮反应 ({{ herb.reaction_links|length }})</h4>
+{% if herb.reaction_links %}
+<div class="list-group">
+    {% for r in herb.reaction_links %}
+    <a href="/reactions/{{ r.id }}" class="list-group-item list-group-item-action">
+        <span class="badge bg-secondary">{{ r.reaction_type }}</span>
+        {{ r.name }}
+        <small class="text-muted float-end">{{ r.evidence_level }}</small>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">暂无数据。</p>
+{% endif %}
+{% endblock %}

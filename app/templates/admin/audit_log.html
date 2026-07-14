@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}修改日志 - 管理后台{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/admin">后台</a></li>
+        <li class="breadcrumb-item active">修改日志</li>
+    </ol>
+</nav>
+
+<h3>数据修改日志 <small class="text-muted">({{ total }})</small></h3>
+
+<div class="table-responsive">
+    <table class="table table-sm table-hover">
+        <thead class="table-dark">
+            <tr><th>时间</th><th>操作者</th><th>实体</th><th>实体ID</th><th>字段</th><th>旧值</th><th>新值</th></tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td><small>{{ log.changed_at.strftime('%Y-%m-%d %H:%M:%S') }}</small></td>
+                <td>{{ log._user.username if log._user else 'System' }}</td>
+                <td>{{ log.entity_type }}</td>
+                <td>{{ log.entity_id }}</td>
+                <td><code>{{ log.field_name }}</code></td>
+                <td><small class="text-muted">{{ log.old_value[:80] if log.old_value else '-' }}</small></td>
+                <td><small>{{ log.new_value[:80] if log.new_value else '-' }}</small></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if total > per_page %}
+<nav><ul class="pagination">
+    {% for p in range(1, (total // per_page) + 2) %}
+    <li class="page-item {% if p == page %}active{% endif %}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>
+    {% endfor %}
+</ul></nav>
+{% endif %}
+{% endblock %}

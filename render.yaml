@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: tcm-chemistry-db
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    disk:
+      name: tcm-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:////app/data/tcm.db
+      - key: SECRET_KEY
+        generateValue: true
+    healthCheckPath: /

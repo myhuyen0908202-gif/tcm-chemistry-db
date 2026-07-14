@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}靶点列表 - {{ app_name }}{% endblock %}
+{% block content %}
+<h2>靶点 <small class="text-muted">({{ total }})</small></h2>
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr><th>名称</th><th>基因名</th><th>Uniprot ID</th><th>通路</th></tr>
+        </thead>
+        <tbody>
+            {% for t in targets %}
+            <tr>
+                <td><a href="/targets/{{ t.id }}">{{ t.name }}</a></td>
+                <td>{{ t.gene_name or '-' }}</td>
+                <td>{{ t.uniprot_id or '-' }}</td>
+                <td>{{ t.pathway or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if total > per_page %}
+<nav><ul class="pagination">
+    {% for p in range(1, (total // per_page) + 2) %}
+    <li class="page-item {% if p == page %}active{% endif %}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>
+    {% endfor %}
+</ul></nav>
+{% endif %}
+{% endblock %}

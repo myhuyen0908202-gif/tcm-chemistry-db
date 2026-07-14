@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}搜索 - {{ app_name }}{% endblock %}
+{% block content %}
+<h2>搜索结果</h2>
+<form class="row g-3 mb-4" action="/search" method="get">
+    <div class="col-md-8">
+        <input type="text" name="q" class="form-control" placeholder="输入关键词..." value="{{ query }}">
+    </div>
+    <div class="col-md-3">
+        <select name="entity_type" class="form-select">
+            <option value="all" {% if entity_type == 'all' %}selected{% endif %}>全部</option>
+            <option value="herb" {% if entity_type == 'herb' %}selected{% endif %}>药材</option>
+            <option value="compound" {% if entity_type == 'compound' %}selected{% endif %}>化合物</option>
+            <option value="reaction" {% if entity_type == 'reaction' %}selected{% endif %}>反应</option>
+            <option value="formula" {% if entity_type == 'formula' %}selected{% endif %}>复方</option>
+            <option value="target" {% if entity_type == 'target' %}selected{% endif %}>靶点</option>
+        </select>
+    </div>
+    <div class="col-md-1">
+        <button type="submit" class="btn btn-primary w-100">搜索</button>
+    </div>
+</form>
+
+{% if query %}
+    {% if results.herbs %}
+    <h4>药材 ({{ results.herbs|length }})</h4>
+    <div class="row">
+        {% for h in results.herbs %}
+        <div class="col-md-4 mb-3">
+            <div class="card"><div class="card-body">
+                <h6><a href="/herbs/{{ h.id }}">{{ h.name_cn }}</a></h6>
+                <small class="text-muted">{{ h.name_latin or '' }}</small>
+            </div></div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if results.compounds %}
+    <h4>化合物 ({{ results.compounds|length }})</h4>
+    <div class="row">
+        {% for c in results.compounds %}
+        <div class="col-md-4 mb-3">
+            <div class="card"><div class="card-body">
+                <h6><a href="/compounds/{{ c.id }}">{{ c.name }}</a></h6>
+                <small class="text-muted">{{ c.molecular_formula or '' }} | CAS: {{ c.cas or '-' }}</small>
+            </div></div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if results.reactions %}
+    <h4>化学反应 ({{ results.reactions|length }})</h4>
+    <div class="list-group mb-3">
+        {% for r in results.reactions %}
+        <a href="/reactions/{{ r.id }}" class="list-group-item list-group-item-action">
+            <span class="badge bg-secondary">{{ r.reaction_type }}</span> {{ r.name }}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if results.formulas %}
+    <h4>复方 ({{ results.formulas|length }})</h4>
+    <div class="list-group mb-3">
+        {% for f in results.formulas %}
+        <a href="/formulas/{{ f.id }}" class="list-group-item list-group-item-action">{{ f.name }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if results.targets %}
+    <h4>靶点 ({{ results.targets|length }})</h4>
+    <div class="list-group mb-3">
+        {% for t in results.targets %}
+        <a href="/targets/{{ t.id }}" class="list-group-item list-group-item-action">{{ t.name }} ({{ t.gene_name or '' }})</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not results.herbs and not results.compounds and not results.reactions and not results.formulas and not results.targets %}
+    <div class="alert alert-info">未找到匹配 "{{ query }}" 的结果。</div>
+    {% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}{{ compound.name }} - 化合物详情{% endblock %}
+{% block head_extra %}
+{% if compound.smiles %}
+<style>
+#structure-canvas { width: 100%; max-width: 400px; height: 300px; border: 1px solid #ddd; border-radius: 8px; }
+</style>
+{% endif %}
+{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">首页</a></li>
+        <li class="breadcrumb-item"><a href="/compounds">化合物</a></li>
+        <li class="breadcrumb-item active">{{ compound.name }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-md-8">
+        <h2>{{ compound.name }}</h2>
+        <table class="table table-bordered">
+            <tr><th style="width:150px">PubChem CID</th>
+                <td>{% if compound.pubchem_cid %}<a href="https://pubchem.ncbi.nlm.nih.gov/compound/{{ compound.pubchem_cid }}" target="_blank">{{ compound.pubchem_cid }}</a>{% else %}-{% endif %}</td></tr>
+            <tr><th>CAS号</th><td>{{ compound.cas or '-' }}</td></tr>
+            <tr><th>分子式</th><td>{{ compound.molecular_formula or '-' }}</td></tr>
+            <tr><th>分子量</th><td>{{ '%.2f'|format(compound.molecular_weight) if compound.molecular_weight else '-' }}</td></tr>
+            <tr><th>LogP</th><td>{{ '%.2f'|format(compound.logp) if compound.logp else '-' }}</td></tr>
+            <tr><th>SMILES</th><td><code style="word-break:break-all">{{ compound.smiles or '-' }}</code></td></tr>
+        </table>
+    </div>
+    <div class="col-md-4">
+        {% if compound.smiles %}
+        <div class="card">
+            <div class="card-header">化学结构</div>
+            <div class="card-body text-center">
+                <canvas id="structure-canvas"></canvas>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if compound.herbs %}
+<h4>来源药材</h4>
+<p>
+    {% for h in compound.herbs %}
+    <a href="/herbs/{{ h.id }}" class="badge bg-success text-decoration-none">{{ h.name_cn }}</a>
+    {% endfor %}
+</p>
+{% endif %}
+
+<h4>药理活性</h4>
+{% if compound.activities %}
+<table class="table table-sm table-hover">
+    <thead><tr><th>活性类型</th><th>实验模型</th><th>指标</th><th>值</th><th>参考文献</th></tr></thead>
+    <tbody>
+        {% for a in compound.activities %}
+        <tr>
+            <td><span class="badge bg-primary">{{ a.activity_type }}</span></td>
+            <td>{{ a.model or '-' }}</td>
+            <td>{{ a.measurement or '-' }}</td>
+            <td>{{ a.value }} {{ a.unit if a.unit else '' }}</td>
+            <td><small>{{ a.reference or '-' }}</small></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="text-muted">暂无活性数据。</p>
+{% endif %}
+
+<h4>相关靶点</h4>
+{% if compound.target_links %}
+<table class="table table-sm">
+    <thead><tr><th>靶点</th><th>基因名</th><th>通路</th><th>亲和力类型</th></tr></thead>
+    <tbody>
+        {% for ct in compound.target_links %}
+        <tr>
+            <td><a href="/targets/{{ ct.target.id }}">{{ ct.target.name }}</a></td>
+            <td>{{ ct.target.gene_name or '-' }}</td>
+            <td>{{ ct.target.pathway or '-' }}</td>
+            <td>{{ ct.affinity_type or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="text-muted">暂无靶点数据。</p>
+{% endif %}
+
+<h4>参与的反应</h4>
+{% set reactant_list = compound.reactions_as_reactant %}
+{% set product_list = compound.reactions_as_product %}
+{% if reactant_list or product_list %}
+<div class="row">
+    {% if reactant_list %}
+    <div class="col-md-6">
+        <h6>作为反应物</h6>
+        <ul class="list-group">
+            {% for r in reactant_list %}
+            <a href="/reactions/{{ r.id }}" class="list-group-item list-group-item-action">
+                <span class="badge bg-secondary">{{ r.reaction_type }}</span> {{ r.name }}
+            </a>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    {% if product_list %}
+    <div class="col-md-6">
+        <h6>作为产物</h6>
+        <ul class="list-group">
+            {% for r in product_list %}
+            <a href="/reactions/{{ r.id }}" class="list-group-item list-group-item-action">
+                <span class="badge bg-success">{{ r.reaction_type }}</span> {{ r.name }}
+            </a>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<p class="text-muted">暂无反应数据。</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if compound.smiles %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var options = { width: 400, height: 300, bondThickness: 2.0 };
+    var smilesDrawer = new SmilesDrawer.Drawer(options);
+    SmilesDrawer.parse('{{ compound.smiles }}', function(tree) {
+        smilesDrawer.draw(tree, 'structure-canvas', 'light', false);
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

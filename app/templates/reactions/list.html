@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}化学反应列表 - {{ app_name }}{% endblock %}
+{% block content %}
+<h2>化学反应 <small class="text-muted">({{ total }})</small></h2>
+<form class="row g-3 mb-3" method="get">
+    <div class="col-auto">
+        <select name="reaction_type" class="form-select form-select-sm">
+            <option value="">全部类型</option>
+            <option value="酸碱" {% if reaction_type == '酸碱' %}selected{% endif %}>酸碱</option>
+            <option value="氧化还原" {% if reaction_type == '氧化还原' %}selected{% endif %}>氧化还原</option>
+            <option value="水解" {% if reaction_type == '水解' %}selected{% endif %}>水解</option>
+            <option value="取代" {% if reaction_type == '取代' %}selected{% endif %}>取代</option>
+            <option value="络合" {% if reaction_type == '络合' %}selected{% endif %}>络合</option>
+            <option value="沉淀" {% if reaction_type == '沉淀' %}selected{% endif %}>沉淀</option>
+            <option value="其他" {% if reaction_type == '其他' %}selected{% endif %}>其他</option>
+        </select>
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-primary btn-sm">筛选</button></div>
+</form>
+
+{% for r in reactions %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between">
+            <h5><a href="/reactions/{{ r.id }}">{{ r.name }}</a></h5>
+            <div>
+                <span class="badge bg-secondary">{{ r.reaction_type }}</span>
+                <span class="badge bg-info text-dark">{{ r.evidence_level }}</span>
+            </div>
+        </div>
+        {% if r.equation_text %}<p class="mb-1"><code>{{ r.equation_text }}</code></p>{% endif %}
+        <small class="text-muted">{{ r.conditions or '' }}</small>
+        {% if r.herbs %}
+        <div class="mt-1">
+            {% for h in r.herbs %}
+            <a href="/herbs/{{ h.id }}" class="badge bg-light text-dark text-decoration-none">{{ h.name_cn }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+
+{% if total > per_page %}
+<nav><ul class="pagination">
+    {% for p in range(1, (total // per_page) + 2) %}
+    <li class="page-item {% if p == page %}active{% endif %}"><a class="page-link" href="?page={{ p }}&reaction_type={{ reaction_type }}">{{ p }}</a></li>
+    {% endfor %}
+</ul></nav>
+{% endif %}
+{% endblock %}

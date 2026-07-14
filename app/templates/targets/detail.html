@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ target.name }} - 靶点详情{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">首页</a></li>
+        <li class="breadcrumb-item"><a href="/targets">靶点</a></li>
+        <li class="breadcrumb-item active">{{ target.name }}</li>
+    </ol>
+</nav>
+
+<h2>{{ target.name }}</h2>
+<table class="table table-bordered">
+    <tr><th style="width:150px">基因名</th><td>{{ target.gene_name or '-' }}</td></tr>
+    <tr><th>Uniprot ID</th>
+        <td>{% if target.uniprot_id %}<a href="https://www.uniprot.org/uniprot/{{ target.uniprot_id }}" target="_blank">{{ target.uniprot_id }}</a>{% else %}-{% endif %}</td></tr>
+    <tr><th>所属通路</th><td>{{ target.pathway or '-' }}</td></tr>
+</table>
+
+<h4>关联化合物</h4>
+{% if target.compound_links %}
+<table class="table table-sm table-hover">
+    <thead><tr><th>化合物</th><th>亲和力类型</th><th>数据来源</th><th>参考文献</th></tr></thead>
+    <tbody>
+        {% for ct in target.compound_links %}
+        <tr>
+            <td><a href="/compounds/{{ ct.compound.id }}">{{ ct.compound.name }}</a></td>
+            <td>{{ ct.affinity_type or '-' }}</td>
+            <td>{{ ct.data_source or '-' }}</td>
+            <td><small>{{ ct.reference or '-' }}</small></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="text-muted">暂无关联化合物。</p>
+{% endif %}
+{% endblock %}

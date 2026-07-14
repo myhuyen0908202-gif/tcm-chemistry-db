@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}药材列表 - {{ app_name }}{% endblock %}
+{% block content %}
+<h2>药材 <small class="text-muted">({{ total }})</small></h2>
+<div class="row">
+    {% for h in herbs %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5><a href="/herbs/{{ h.id }}">{{ h.name_cn }}</a></h5>
+                <p class="text-muted small mb-1"><em>{{ h.name_latin or '' }}</em></p>
+                <p class="small mb-1"><strong>部位:</strong> {{ h.medicinal_part or '-' }}</p>
+                <p class="small mb-0"><strong>性味归经:</strong> {{ h.nature_taste_meridian or '-' }}</p>
+                {% if h.compounds %}
+                <div class="mt-2">
+                    {% for c in h.compounds[:5] %}
+                    <a href="/compounds/{{ c.id }}" class="badge bg-light text-dark text-decoration-none">{{ c.name }}</a>
+                    {% endfor %}
+                    {% if h.compounds|length > 5 %}
+                    <span class="badge bg-secondary">+{{ h.compounds|length - 5 }}</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% if total > per_page %}
+<nav>
+    <ul class="pagination">
+        {% for p in range(1, (total // per_page) + 2) %}
+        <li class="page-item {% if p == page %}active{% endif %}">
+            <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

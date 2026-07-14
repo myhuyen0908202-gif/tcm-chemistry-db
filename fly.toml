@@ -1,0 +1,15 @@
+app = "tcm-chemistry-db"
+
+[build]
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+
+[[mounts]]
+  source = "tcm_data"
+  destination = "/app/data"
+
+[env]
+  DATABASE_URL = "sqlite:////app/data/tcm.db"
+  SECRET_KEY = "tcm-production-secret-change-me"

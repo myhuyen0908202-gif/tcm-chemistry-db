@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}{{ formula.name }} - 复方详情{% endblock %}
+{% block head_extra %}
+<style>#network { width: 100%; height: 500px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; }</style>
+{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">首页</a></li>
+        <li class="breadcrumb-item"><a href="/formulas">复方</a></li>
+        <li class="breadcrumb-item active">{{ formula.name }}</li>
+    </ol>
+</nav>
+
+<h2>{{ formula.name }}</h2>
+<p><strong>来源典籍:</strong> {{ formula.source_classic or '-' }}</p>
+<p><strong>主治功效:</strong> {{ formula.efficacy or '-' }}</p>
+
+<h4>组成</h4>
+<div class="table-responsive">
+    <table class="table table-bordered table-sm">
+        <thead><tr><th>药材</th><th>剂量</th></tr></thead>
+        <tbody>
+            {% for item in composition %}
+            <tr>
+                <td>{{ item.herb_name|default('未知药材 #' ~ item.herb_id) }}</td>
+                <td>{{ item.dosage|default('-') }}</td>
+            </tr>
+            {% endfor %}
+            {% if not composition %}
+            <tr><td colspan="2" class="text-muted">无组成数据</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<h4>反应网络图</h4>
+<div id="network"></div>
+
+{% if formula.reactions %}
+<h4 class="mt-3">关联反应 ({{ formula.reactions|length }})</h4>
+<div class="list-group">
+    {% for r in formula.reactions %}
+    <a href="/reactions/{{ r.id }}" class="list-group-item list-group-item-action">
+        <span class="badge bg-secondary">{{ r.reaction_type }}</span> {{ r.name }}
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var reactions = {{ formula.reactions | tojson | safe }};
+    var composition = {{ composition | tojson | safe }};
+
+    var nodes = [];
+    var links = [];
+
+    // Add reaction nodes
+    reactions.forEach(function(r) {
+        nodes.push({id: 'rxn_' + r.id, name: r.name, group: 'reaction', url: '/reactions/' + r.id});
+    });
+
+    // Add composition herb nodes (placeholder names)
+    composition.forEach(function(item, i) {
+        var name = item.herb_name || 'Herb #' + item.herb_id;
+        nodes.push({id: 'herb_' + item.herb_id, name: name, group: 'herb', url: '/herbs/' + item.herb_id});
+    });
+
+    // Connect herbs to reactions
+    composition.forEach(function(item) {
+        reactions.forEach(function(r) {
+            links.push({source: 'herb_' + item.herb_id, target: 'rxn_' + r.id});
+        });
+    });
+
+    if (nodes.length === 0) return;
+
+    var width = document.getElementById('network').offsetWidth;
+    var height = 500;
+
+    var svg = d3.select('#network').append('svg').attr('width', width).attr('height', height);
+    var simulation = d3.forceSimulation(nodes)
+        .force('link', d3.forceLink(links).id(function(d) { return d.id; }).distance(100))
+        .force('charge', d3.forceManyBody().strength(-300))
+        .force('center', d3.forceCenter(width / 2, height / 2));
+
+    var color = d3.scaleOrdinal().domain(['herb', 'reaction']).range(['#28a745', '#dc3545']);
+
+    var link = svg.append('g').selectAll('line').data(links).join('line')
+        .attr('stroke', '#999').attr('stroke-opacity', 0.6).attr('stroke-width', 1.5);
+
+    var node = svg.append('g').selectAll('circle').data(nodes).join('circle')
+        .attr('r', 12).attr('fill', function(d) { return color(d.group); })
+        .attr('stroke', '#fff').attr('stroke-width', 2)
+        .call(d3.drag()
+            .on('start', function(e, d) { if (!e.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+            .on('drag', function(e, d) { d.fx = e.x; d.fy = e.y; })
+            .on('end', function(e, d) { if (!e.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; })
+        )
+        .on('click', function(e, d) { if (d.url) window.location.href = d.url; })
+        .append('title').text(function(d) { return d.name; });
+
+    var labels = svg.append('g').selectAll('text').data(nodes).join('text')
+        .text(function(d) { return d.name; })
+        .attr('font-size', 10).attr('dx', 14).attr('dy', 4);
+
+    simulation.on('tick', function() {
+        link.attr('x1', function(d) { return d.source.x; }).attr('y1', function(d) { return d.source.y; })
+            .attr('x2', function(d) { return d.target.x; }).attr('y2', function(d) { return d.target.y; });
+        node.attr('cx', function(d) { return d.x; }).attr('cy', function(d) { return d.y; });
+        labels.attr('x', function(d) { return d.x; }).attr('y', function(d) { return d.y; });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}批量导入 - 管理后台{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/admin">后台</a></li>
+        <li class="breadcrumb-item active">批量导入</li>
+    </ol>
+</nav>
+
+<h3>批量导入数据</h3>
+
+{% if imported is not none %}
+<div class="alert alert-success">成功导入 {{ imported }} 条记录!</div>
+{% if errors %}
+<div class="alert alert-warning">
+    <strong>部分错误:</strong>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label class="form-label">目标实体</label>
+                <select name="entity" class="form-select" required>
+                    <option value="">选择...</option>
+                    <option value="herbs">药材</option>
+                    <option value="compounds">化合物</option>
+                    <option value="reactions">化学反应</option>
+                    <option value="formulas">复方</option>
+                    <option value="targets">靶点</option>
+                    <option value="activities">活性数据</option>
+                    <option value="processes">煎煮工艺</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">上传文件 (CSV 或 JSON)</label>
+                <input type="file" name="file" class="form-control" accept=".csv,.json" required>
+                <div class="form-text">
+                    <strong>CSV 格式:</strong> 第一行为列名(与字段名匹配)。<br>
+                    <strong>JSON 格式:</strong> 对象数组，每个对象对应一条记录。
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">开始导入</button>
+        </form>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header">CSV 模板示例</div>
+    <div class="card-body">
+        <h6>化合物模板</h6>
+        <pre class="small bg-light p-2">name,pubchem_cid,cas,molecular_formula,molecular_weight,logp,smiles
+黄芩苷,64982,21967-41-9,C21H18O11,446.36,1.2,C1=CC=C(C=C1)C2=CC(=O)C3=C(O2)C=C(C=C3O)O</pre>
+        <h6>药材模板</h6>
+        <pre class="small bg-light p-2">name_cn,name_latin,medicinal_part,nature_taste_meridian,source_ref
+黄芩,Scutellaria baicalensis,根,苦寒归肺胆脾经,"《中国药典》2020版"</pre>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ reaction.name }} - 反应详情{% endblock %}
+{% block head_extra %}
+{% if reaction.equation_latex %}
+<style>#equation-render { padding: 20px; background: #f8f9fa; border-radius: 8px; text-align: center; font-size: 1.2em; }</style>
+{% endif %}
+{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">首页</a></li>
+        <li class="breadcrumb-item"><a href="/reactions">化学反应</a></li>
+        <li class="breadcrumb-item active">{{ reaction.name }}</li>
+    </ol>
+</nav>
+
+<h2>{{ reaction.name }}</h2>
+<div class="mb-3">
+    <span class="badge bg-secondary fs-6">{{ reaction.reaction_type }}</span>
+    <span class="badge bg-info text-dark">{{ reaction.evidence_level }}</span>
+</div>
+
+{% if reaction.equation_latex %}
+<div id="equation-render" class="mb-3"></div>
+<div id="equation-latex-source" style="display:none">{{ reaction.equation_latex }}</div>
+{% elif reaction.equation_text %}
+<div class="card mb-3"><div class="card-body bg-light">
+    <code>{{ reaction.equation_text }}</code>
+</div></div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header"><strong>反应条件</strong></div>
+            <div class="card-body">{{ reaction.conditions or '未指定' }}</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header"><strong>煎煮工艺</strong></div>
+            <div class="card-body">
+                {% if reaction.process %}
+                {{ reaction.process.name }}
+                {% else %}未关联{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <h5>反应物</h5>
+        {% if reaction.reactants %}
+        <ul class="list-group mb-3">
+            {% for c in reaction.reactants %}
+            <a href="/compounds/{{ c.id }}" class="list-group-item list-group-item-action">{{ c.name }}</a>
+            {% endfor %}
+        </ul>
+        {% else %}<p class="text-muted">暂无。</p>{% endif %}
+    </div>
+    <div class="col-md-6">
+        <h5>生成物</h5>
+        {% if reaction.products %}
+        <ul class="list-group mb-3">
+            {% for c in reaction.products %}
+            <a href="/compounds/{{ c.id }}" class="list-group-item list-group-item-action">{{ c.name }}</a>
+            {% endfor %}
+        </ul>
+        {% else %}<p class="text-muted">暂无。</p>{% endif %}
+    </div>
+</div>
+
+{% if reaction.herbs %}
+<h5>相关药材</h5>
+<p>
+    {% for h in reaction.herbs %}
+    <a href="/herbs/{{ h.id }}" class="badge bg-success text-decoration-none">{{ h.name_cn }}</a>
+    {% endfor %}
+</p>
+{% endif %}
+
+{% if reaction.reference %}
+<h5>参考文献</h5>
+<div class="card"><div class="card-body bg-light">
+    <small>{{ reaction.reference }}</small>
+</div></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var el = document.getElementById('equation-latex-source');
+    if (el) {
+        katex.render(el.textContent, document.getElementById('equation-render'), { throwOnError: false, displayMode: true });
+    }
+});
+</script>
+{% endblock %}

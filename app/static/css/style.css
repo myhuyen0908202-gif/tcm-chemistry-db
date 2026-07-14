@@ -1,0 +1,60 @@
+/* TCM Decoction Chemistry Database - Custom Styles */
+:root {
+    --tcm-primary: #2c3e50;
+    --tcm-accent: #27ae60;
+    --tcm-warm: #e67e22;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background-color: #f5f6fa;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    transition: box-shadow 0.2s;
+}
+
+.card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+.badge {
+    font-weight: 500;
+}
+
+.list-group-item {
+    border-left: none;
+    border-right: none;
+}
+
+.breadcrumb {
+    background: none;
+    padding: 0.5rem 0;
+}
+
+.table th {
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+pre {
+    background: #f8f9fa;
+    border-radius: 6px;
+    padding: 12px;
+}
+
+footer {
+    font-size: 0.85rem;
+}
+
+/* SmilesDrawer canvas */
+#structure-canvas {
+    background: #fff;
+}

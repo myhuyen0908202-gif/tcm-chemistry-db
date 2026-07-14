@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}管理后台 - {{ app_name }}{% endblock %}
+{% block content %}
+<h2>管理后台</h2>
+<p>欢迎, <strong>{{ user.username }}</strong> ({{ user.role }})</p>
+
+<div class="row g-3 mb-4">
+    {% set entities = [
+        ('herbs', '🌿 药材', counts.herbs),
+        ('compounds', '⚗️ 化合物', counts.compounds),
+        ('reactions', '🧪 反应', counts.reactions),
+        ('formulas', '📜 复方', counts.formulas),
+        ('targets', '🎯 靶点', counts.targets),
+        ('activities', '📊 活性', counts.activities),
+        ('processes', '🔥 工艺', counts.processes),
+    ] %}
+    {% for key, label, count in entities %}
+    <div class="col-md-3 col-sm-6">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5>{{ count }}</h5>
+                <p class="text-muted mb-2">{{ label }}</p>
+                <div class="btn-group btn-group-sm">
+                    <a href="/admin/{{ key }}" class="btn btn-outline-primary">列表</a>
+                    <a href="/admin/{{ key }}/new" class="btn btn-outline-success">新增</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <h5>快捷操作</h5>
+        <div class="list-group">
+            <a href="/admin/import" class="list-group-item list-group-item-action">📥 批量导入 (CSV/JSON)</a>
+            <a href="/admin/audit-log" class="list-group-item list-group-item-action">📋 查看修改日志</a>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <h5>最近修改</h5>
+        {% if recent_logs %}
+        <ul class="list-group">
+            {% for log in recent_logs %}
+            <li class="list-group-item small">
+                {{ log._user.username if log._user else 'System' }} 修改了
+                <strong>{{ log.entity_type }}</strong> #{{ log.entity_id }}
+                <em>{{ log.field_name }}</em>
+                <span class="text-muted float-end">{{ log.changed_at.strftime('%m-%d %H:%M') }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted">暂无修改记录。</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

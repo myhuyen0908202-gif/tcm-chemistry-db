@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}首页 - TCM Decoction Chemistry Database{% endblock %}
+{% block content %}
+<div class="px-4 py-5 my-5 text-center bg-light rounded-3">
+    <h1 class="display-5 fw-bold">中药复方煎煮化学反应数据库</h1>
+    <p class="lead mb-4">
+        记录并展示单味药材及复方在煎煮过程中发生的具体化学反应，
+        包括成分变化、新生成产物、药理活性与分子靶点。
+    </p>
+    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+        <a href="/search" class="btn btn-primary btn-lg px-4 gap-3">开始搜索</a>
+        <a href="/reactions" class="btn btn-outline-secondary btn-lg px-4">浏览反应</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4 col-sm-6">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">🌿 {{ herb_count }}</h5>
+                <p class="card-text text-muted">药材</p>
+                <a href="/herbs" class="btn btn-sm btn-outline-primary">浏览药材</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">⚗️ {{ compound_count }}</h5>
+                <p class="card-text text-muted">化合物</p>
+                <a href="/compounds" class="btn btn-sm btn-outline-primary">浏览化合物</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">🧪 {{ reaction_count }}</h5>
+                <p class="card-text text-muted">化学反应</p>
+                <a href="/reactions" class="btn btn-sm btn-outline-primary">浏览反应</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">📜 {{ formula_count }}</h5>
+                <p class="card-text text-muted">复方</p>
+                <a href="/formulas" class="btn btn-sm btn-outline-primary">浏览复方</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">🎯 {{ target_count }}</h5>
+                <p class="card-text text-muted">靶点</p>
+                <a href="/targets" class="btn btn-sm btn-outline-primary">浏览靶点</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">🔬 API</h5>
+                <p class="card-text text-muted">RESTful 接口</p>
+                <a href="/api/v1/compounds" class="btn btn-sm btn-outline-secondary">查看API</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>最新添加的反应</h3>
+{% if latest_reactions %}
+<div class="list-group mb-4">
+    {% for rxn in latest_reactions %}
+    <a href="/reactions/{{ rxn.id }}" class="list-group-item list-group-item-action">
+        <div class="d-flex w-100 justify-content-between">
+            <h6 class="mb-1">{{ rxn.name }}</h6>
+            <small>
+                <span class="badge bg-secondary">{{ rxn.reaction_type }}</span>
+                <span class="badge bg-info text-dark">{{ rxn.evidence_level }}</span>
+            </small>
+        </div>
+        <small class="text-muted">{{ rxn.conditions or '' }}</small>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">暂无数据。</p>
+{% endif %}
+
+<div class="text-center text-muted mt-3">
+    <small>数据版本 {{ app_version }} | 最后更新: {{ last_updated|default('2025-04-15') }}</small>
+</div>
+{% endblock %}

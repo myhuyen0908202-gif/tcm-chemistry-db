@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}管理 {{ entity_title }} - {{ app_name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/admin">后台</a></li>
+        <li class="breadcrumb-item active">{{ entity_title }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>{{ entity_title }} <small class="text-muted">({{ total }})</small></h3>
+    <div>
+        <a href="/admin/{{ entity }}/new" class="btn btn-success btn-sm">+ 新增</a>
+        <a href="/admin/export/{{ entity }}" class="btn btn-outline-secondary btn-sm">导出CSV</a>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-sm table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                {% for f in fields %}
+                <th>{{ f }}</th>
+                {% endfor %}
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.id }}</td>
+                {% for f in fields %}
+                <td>
+                    {% set val = getattr(item, f, None) %}
+                    {% if val is not none and val != '' %}
+                        {% if f == 'evidence_level' %}
+                            <span class="badge bg-info text-dark">{{ val }}</span>
+                        {% elif f == 'reaction_type' %}
+                            <span class="badge bg-secondary">{{ val }}</span>
+                        {% elif f == 'smiles' %}
+                            <code class="small">{{ val[:30] }}{% if val|length > 30 %}...{% endif %}</code>
+                        {% else %}
+                            {{ str(val)|truncate(60) }}
+                        {% endif %}
+                    {% else %}
+                        <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+                {% endfor %}
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a href="/admin/{{ entity }}/{{ item.id }}/edit" class="btn btn-outline-primary btn-sm">编辑</a>
+                        <form method="post" action="/admin/{{ entity }}/{{ item.id }}/delete" style="display:inline" onsubmit="return confirm('确认删除?')">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">删除</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if total > per_page %}
+<nav><ul class="pagination">
+    {% for p in range(1, (total // per_page) + 2) %}
+    <li class="page-item {% if p == page %}active{% endif %}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>
+    {% endfor %}
+</ul></nav>
+{% endif %}
+{% endblock %}

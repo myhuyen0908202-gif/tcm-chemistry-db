@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}化合物列表 - {{ app_name }}{% endblock %}
+{% block content %}
+<h2>化合物 <small class="text-muted">({{ total }})</small></h2>
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>名称</th>
+                <th>分子式</th>
+                <th>分子量</th>
+                <th>CAS</th>
+                <th>来源药材</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in compounds %}
+            <tr>
+                <td><a href="/compounds/{{ c.id }}">{{ c.name }}</a></td>
+                <td>{{ c.molecular_formula or '-' }}</td>
+                <td>{{ '%.2f'|format(c.molecular_weight) if c.molecular_weight else '-' }}</td>
+                <td>{{ c.cas or '-' }}</td>
+                <td>
+                    {% for h in c.herbs[:3] %}
+                    <a href="/herbs/{{ h.id }}" class="badge bg-light text-dark text-decoration-none">{{ h.name_cn }}</a>
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if total > per_page %}
+<nav><ul class="pagination">
+    {% for p in range(1, (total // per_page) + 2) %}
+    <li class="page-item {% if p == page %}active{% endif %}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>
+    {% endfor %}
+</ul></nav>
+{% endif %}
+{% endblock %}
